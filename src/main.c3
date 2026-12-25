@@ -16,7 +16,7 @@ import liliumfs::monitor;
 import liliumfs::ws_handler;
 import liliumfs::tar;
 
-const String VERSION = "0.1.4";
+const String VERSION = "0.1.4.1";
 
 // Active server pointer for live port reload (changeSettings)
 http::ApplicationServer* active_server = null;
@@ -360,20 +360,23 @@ fn http::Response*? handle_main_or_download(http::Ctx* c, String raw_rel) @local
 }
 
 fn void register_routes(http::Application* app) @local {
-    // Global CORS + no-cache middleware
+    // Global CORS + Private Network Access + no-cache middleware
     app.use(fn (c, next) {
         http::Response* res = next(c)!;
-        c.header("Access-Control-Allow-Origin", "*")!;
-        c.header("Access-Control-Allow-Methods", "GET, POST")!;
-        c.header("Access-Control-Allow-Headers", "Content-Type, *")!;
-        c.header("Cross-Origin-Resource-Policy", "cross-origin")!;
-        c.header("Cache-Control", "no-store, no-cache, must-revalidate")!;
-        c.header("Pragma", "no-cache")!;
+        if (res != null) {
+            res.header("Access-Control-Allow-Origin", "*")!;
+            res.header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")!;
+            res.header("Access-Control-Allow-Headers", "Content-Type, Authorization, Range, *")!;
+            res.header("Access-Control-Allow-Private-Network", "true")!;
+            res.header("Cross-Origin-Resource-Policy", "cross-origin")!;
+            res.header("Cache-Control", "no-store, no-cache, must-revalidate")!;
+            res.header("Pragma", "no-cache")!;
+        }
         return res;
     });
 
-    // Global OPTIONS
-    app.options("/*", fn (c) => sources::send_status(c, 200)!)!!;
+    // Global OPTIONS (preflight)
+    app.options("/*", fn (c) => sources::send_status(c, 204)!)!!;
 
     // --- Admin API: Sources & Drives ---
     app.get("/__/admin/api/getDrives", fn (c) {

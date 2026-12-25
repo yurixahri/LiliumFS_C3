@@ -4,7 +4,7 @@
   "dependency-search-paths": [ "lib" ],
   "dependencies": [ "ext" ],
   "authors": [ "Ahri" ],
-  "version": "0.1.4",
+  "version": "0.1.4.1",
   "sources": [ "src/**" ],
   "c-sources": [
     "csrc/openwall_crypt/crypt_blowfish.c",
@@ -17,13 +17,13 @@
     "linux": {
       "type": "executable",
       "name": "LiliumFS",
-       "output": "dist/LiliumFS-v0.1.4-linux64",
+       "output": "dist/LiliumFS-v0.1.4.1-linux64",
        "opt": "O3"
     },
     "win": {
       "type": "executable",
       "name": "LiliumFS",
-      "output": "dist/LiliumFS-v0.1.4-win64",
+      "output": "dist/LiliumFS-v0.1.4.1-win64",
       "link-args": [ "app.res" ],
       "wincrt": "static",
       "opt": "O3"
